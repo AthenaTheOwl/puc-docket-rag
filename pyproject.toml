@@ -24,6 +24,12 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+pdr = ["_records/va/*/*.json", "_records/va/*/*.jsonl"]
+
+[tool.setuptools.data-files]
+"share/puc-docket-rag/schemas" = ["schemas/cost_allocation_rule.schema.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

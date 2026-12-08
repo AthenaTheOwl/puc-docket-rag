@@ -31,9 +31,9 @@ SRC = REPO / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-FIXTURE = REPO / "tests" / "fixtures" / "va" / "PUR-2024-00001"
+from pdr.demo import DEFAULT_FIXTURE, DEFAULT_QUERY, SYNTHETIC_FIXTURE
+
 SCHEMA_DIR = REPO / "schemas"
-DEFAULT_QUERY = "data-center cost allocation methodology"
 
 st.set_page_config(
     page_title="puc-docket-rag — citation-faithful docket retrieval",
@@ -46,12 +46,15 @@ st.caption(
     "rule is dropped rather than emitted."
 )
 
+record = st.selectbox("Docket", ["Dominion transmission proposal (November 2026)", "Synthetic GS-4 example"])
+FIXTURE = DEFAULT_FIXTURE if record.startswith("Dominion") else SYNTHETIC_FIXTURE
+
 # --- guard: committed fixture must be present -------------------------------
 if not (FIXTURE / "pages.jsonl").is_file() or not (
     FIXTURE / "fixture.meta.json"
 ).is_file():
     st.warning(
-        "missing committed fixture under tests/fixtures/va/PUR-2024-00001 "
+        f"missing docket under {FIXTURE} "
         "(pages.jsonl + fixture.meta.json)."
     )
     st.stop()
@@ -69,9 +72,9 @@ except Exception as exc:  # pragma: no cover - import guard for cloud
 
 
 @st.cache_resource(show_spinner=False)
-def _load_doc_and_chunks():
+def _load_doc_and_chunks(fixture):
     cfg = Config()
-    doc = load_fixture(FIXTURE)
+    doc = load_fixture(fixture)
     chunks = [
         c.to_jsonable()
         for c in chunk_pages(
@@ -85,11 +88,11 @@ def _load_doc_and_chunks():
 
 
 @st.cache_resource(show_spinner=False)
-def _build_index_stem():
+def _build_index_stem(fixture):
     """Build the TF-IDF index once into a persistent temp dir and return the
     path stem. Cached for the session so the slider/query rerun is instant.
     """
-    cfg, doc, chunks = _load_doc_and_chunks()
+    cfg, doc, chunks = _load_doc_and_chunks(fixture)
     tmp = tempfile.mkdtemp(prefix="pdr-streamlit-")
     stem = Path(tmp) / "va" / doc.docket_id
     index_cfg = IndexConfig(
@@ -103,8 +106,8 @@ def _build_index_stem():
 
 
 try:
-    cfg, doc, chunks = _load_doc_and_chunks()
-    stem = _build_index_stem()
+    cfg, doc, chunks = _load_doc_and_chunks(FIXTURE)
+    stem = _build_index_stem(FIXTURE)
 except Exception as exc:
     st.warning(f"failed to build the demo index: {exc}")
     st.stop()
@@ -112,15 +115,18 @@ except Exception as exc:
 # --- docket header ----------------------------------------------------------
 st.subheader(f"docket {doc.docket_id}  ({doc.meta.get('state', 'VA')})")
 
+if FIXTURE == DEFAULT_FIXTURE:
+    st.markdown("**Proposed** · November 24, 2026 order for notice and comment. The commission describes Dominion’s proposed cost sharing. CIAC means contributions in aid of construction. The index contains one excerpt. [Read page 2 of the order](" + doc.meta["source_url"] + ")")
+
 # --- interactive controls ---------------------------------------------------
 left, right = st.columns([3, 1])
 query = left.text_input(
     "retrieval query",
-    value=DEFAULT_QUERY,
+    value=DEFAULT_QUERY if FIXTURE == DEFAULT_FIXTURE else "data-center cost allocation methodology",
+    key=f"query_{doc.docket_id}",
     help="TF-IDF query against the committed docket's chunks.",
 )
-k = right.slider("top-K passages", min_value=1, max_value=len(chunks) or 1,
-                 value=min(3, len(chunks) or 1))
+k = right.slider("top-K passages", 1, len(chunks), min(3, len(chunks))) if len(chunks) > 1 else 1
 
 hits = search(stem, query, k=k)
 kept, dropped = extract(
@@ -304,7 +310,7 @@ if run:
 
 st.divider()
 st.caption(
-    "v0.1 ships one VA docket fixture (PUR-2024-00001). the pipeline lives in "
+    "the public VA proposal and synthetic worked example are indexed separately. the pipeline lives in "
     "`src/pdr/`; this page runs the same chunk -> index -> search -> extract "
     "the `pdr demo` verb runs, in a throwaway temp index, and the section above "
     "drives the real `validate_citations` gate on your own rows. "

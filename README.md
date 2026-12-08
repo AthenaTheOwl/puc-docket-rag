@@ -1,8 +1,6 @@
 # puc-docket-rag
 
-Page 4 of the synthetic docket proposes a GS-4 subclass for high-load-factor
-data centers above 25 MW. The extractor keeps that proposal when lines 3–4 are
-retrieved and drops a second candidate whose citation points nowhere.
+Two customers might use the same new transmission facility. Who pays the construction contribution? In Virginia case PUR-2026-00131, Dominion proposed splitting it equally among the large-load customers served. The SCC's November 24, 2026 order opened notice and comment. The proposal concerns the contribution in aid of construction (CIAC), a narrower amount than the whole transmission project or a household bill. [Virginia SCC order, p. 2](https://www.scc.virginia.gov/docketsearch/DOCS/8fy601%21.PDF#page=2)
 
 ## What it does
 
@@ -20,52 +18,25 @@ Citation faithfulness below). The extraction pattern is borrowed from
 [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent);
 the rest is deliberately thin — ingest, chunk, embed, search, two extraction passes.
 
-v0.1 ships the vertical slice over one Virginia docket fixture (`PUR-2024-00001`):
-chunk, index, search, and `cost_allocation_rule` extraction with the citation gate
-wired in. The HTTP API, the Astro search page, and `load_forecast` extraction defer
-to spec 0003; the other PJM states (MD, NJ, PA, OH) defer to spec 0004. The retrieval
-engine is a pure-stdlib TF-IDF index sitting in the FAISS-shaped on-disk layout, so
-the swap to FAISS later is a body transplant, not a rewrite — see
-`decisions/DEC-002-stdlib-tfidf-engine-for-v0.1.md`.
+The offline demo indexes the cited two-line excerpt from the public order and returns it when a matching passage is retrieved. Its deterministic adapter recognizes the curated sentence. It does not search the SCC archive or generalize the cost rule to other dockets. The source record includes the original PDF hash and its page and text-line positions.
 
 ## Try it
-
-One no-arg command runs the whole v0.1 pipeline (chunk, index, search, extract) over
-the committed VA fixture and prints a readable result. It is offline and read-only;
-the index is built in a temp dir, nothing is written to the repo tree.
 
 ```bash
 pdr demo
 ```
 
+The output identifies the order for notice and comment and returns `CAR-VA-00131` at page 2, lines 16–17. A search that matches no passage returns no rule. To replay the earlier synthetic GS-4 example and its deliberately invalid candidate, run:
+
+```bash
+pdr demo --fixture tests/fixtures/va/PUR-2024-00001 --query "data-center cost allocation methodology"
 ```
-docket    PUR-2024-00001  (VA)
-query     'data-center cost allocation methodology'
-
-top 3 passages by TF-IDF relevance
-  1. score 0.259  [p.1 L1-23]  b5d04a590b08
-       ... Re: Cost Allocation Methodology for Large Customer Loads ...
-
-extracted cost-allocation rules (citation-gated)
-  kept 1   dropped 1
-  KEPT  CAR-001  [PUR-2024-00001 p.4 L3-4]
-        The Company proposes a new GS-4 subclass for high-load-factor
-        data-center customers with contract demands above 25 megawatts.
-  DROP  CAR-002  (chunk_id '0000...0000' not in retrieved set)
-```
-
-Every kept rule carries a page-and-line citation back to the docket. The dropped one
-named a chunk that retrieval never surfaced, so the gate removed it rather than let
-an unsourced rule through.
-
-The offline adapter emits CAR-001 only when its source sentence is retrieved.
-With just the top passage for the default query, it returns no supported rule.
 
 ## Live demo
 
 An interactive Streamlit page wraps the same `pdr demo` result: the ranked TF-IDF
 passages with page/line citations and the citation-gated extraction (kept vs
-dropped). It runs offline over the committed VA fixture — no network, no secrets.
+dropped). Select the public proposal or synthetic example to inspect its passages and citations offline.
 
 <!-- live url: https://<your-app>.streamlit.app (fill in after deploy) -->
 

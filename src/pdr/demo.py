@@ -31,8 +31,9 @@ from pdr.ingest import load_fixture
 from pdr.search import Hit, search
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "va" / "PUR-2024-00001"
-DEFAULT_QUERY = "data-center cost allocation methodology"
+SYNTHETIC_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "va" / "PUR-2024-00001"
+DEFAULT_FIXTURE = Path(__file__).resolve().parent / "_records" / "va" / "PUR-2026-00131"
+DEFAULT_QUERY = "large load transmission cost sharing"
 DEFAULT_K = 3
 
 
@@ -68,6 +69,9 @@ def render_demo(
     lines.append("=" * 64)
     lines.append(f"docket    {doc.docket_id}  ({doc.meta.get('state', '?')})")
     lines.append(f"source    {doc.meta.get('source_url', '?')}")
+    if doc.docket_id == "PUR-2026-00131":
+        lines.append("November 24, 2026 order for notice and comment. Dominion's cost-sharing proposal is under review.")
+        lines.append("CIAC = contributions in aid of construction. The index contains one source excerpt.")
     lines.append(f"pages     {len(chunks)} chunk(s) indexed")
     lines.append(f"query     {query!r}")
     lines.append("")

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pdr.chunk import chunk_pages
 from pdr.config import Config, load_config
-from pdr.demo import render_demo
+from pdr.demo import DEFAULT_FIXTURE, DEFAULT_QUERY, render_demo
 from pdr.extract import FakeAdapter, extract, write_jsonl
 from pdr.index import IndexConfig, build_index
 from pdr.ingest import load_fixture
@@ -125,7 +125,7 @@ def _cmd_extract(args: argparse.Namespace, cfg: Config) -> int:
 
 
 def _cmd_demo(args: argparse.Namespace, cfg: Config) -> int:
-    print(render_demo(cfg=cfg))
+    print(render_demo(args.fixture, query=args.query, cfg=cfg))
     return 0
 
 
@@ -144,6 +144,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="run the full pipeline over the committed VA fixture and print "
         "a readable result (no args, offline, read-only)",
     )
+    demo.add_argument("--fixture", type=Path, default=DEFAULT_FIXTURE)
+    demo.add_argument("--query", default=DEFAULT_QUERY)
     demo.set_defaults(func=_cmd_demo)
 
     chunk = sub.add_parser("chunk", help="paragraph-chunk a fixture to JSONL")

@@ -18,11 +18,11 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from pdr.cli import main
-from pdr.demo import render_demo
+from pdr.demo import SYNTHETIC_FIXTURE, render_demo
 
 
 def test_render_demo_surfaces_docket_hits_and_extraction():
-    report = render_demo()
+    report = render_demo(SYNTHETIC_FIXTURE, query="data-center cost allocation methodology")
     assert "PUR-2024-00001" in report
     assert "top 3 passages by TF-IDF relevance" in report
     # the kept, sourced rule and the dropped fabricated-citation row
@@ -32,7 +32,7 @@ def test_render_demo_surfaces_docket_hits_and_extraction():
     # a real page/line citation appears
     assert "KEPT  CAR-001  [PUR-2024-00001 p.4 L3-4]" in report
     assert "proposes a new GS-4 subclass" in report
-    assert "kept 0   dropped 1" in render_demo(k=1)
+    assert "kept 0   dropped 1" in render_demo(SYNTHETIC_FIXTURE, query="data-center cost allocation methodology", k=1)
 
 
 def test_demo_cli_runs_with_no_args_exit_zero(capsys):
@@ -40,6 +40,11 @@ def test_demo_cli_runs_with_no_args_exit_zero(capsys):
     assert rc == 0
     out = capsys.readouterr().out
     assert "citation-faithful docket retrieval" in out
+    assert "under review" in out
+    assert "PUR-2026-00131 p.2 L16-17" in out
+    assert "kept 1   dropped 0" in out
+    assert "PUR-2024" not in out
+    assert "kept 0   dropped 0" in render_demo(query="nonmatchingvocabulary")
 
 
 def test_demo_writes_nothing_to_repo_tree():

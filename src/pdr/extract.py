@@ -66,7 +66,18 @@ class FakeAdapter:
             "data-center customers with contract demands above 25 megawatts."
         )
         rows = []
+        public_rule = ("Dominion proposes equal cost sharing of any necessary CIAC if a new transmission "
+                       "facility is built to serve multiple Large Load Customers.")
         for hit in hits:
+            if (hit.docket_id == "PUR-2026-00131" and hit.page_number == 2
+                    and (hit.line_start, hit.line_end) == (16, 17)
+                    and public_rule == " ".join(hit.text.split())):
+                rows.append({
+                    "rule_id": "CAR-VA-00131", "rule_text": public_rule,
+                    "source_citation": {"docket_id": hit.docket_id, "page_number": 2,
+                                        "line_range": "16-17", "chunk_id": hit.chunk_id},
+                })
+                break
             if (hit.docket_id == "PUR-2024-00001" and hit.page_number == 4
                     and hit.line_start <= 3 and hit.line_end >= 4
                     and proposal in " ".join(hit.text.split())):
@@ -81,6 +92,8 @@ class FakeAdapter:
                     },
                 })
                 break
+        if top.docket_id != "PUR-2024-00001":
+            return rows
         rows.append({
             "rule_id": "CAR-002",
             "rule_text": "This row has a fabricated citation and must be dropped.",
@@ -99,6 +112,9 @@ def load_schema(name: str, schema_dir: Path | str | None = None) -> dict:
     candidates = [base / f"{name}.schema.json"]
     if not base.is_absolute():
         candidates.append(Path(__file__).resolve().parents[2] / base / f"{name}.schema.json")
+        if base == DEFAULT_SCHEMA_DIR:
+            import sysconfig
+            candidates.append(Path(sysconfig.get_path("data")) / "share/puc-docket-rag/schemas" / f"{name}.schema.json")
     for c in candidates:
         if c.is_file():
             return json.loads(c.read_text(encoding="utf-8"))
