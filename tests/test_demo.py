@@ -30,7 +30,9 @@ def test_render_demo_surfaces_docket_hits_and_extraction():
     assert "DROP  CAR-002" in report
     assert "not in retrieved set" in report
     # a real page/line citation appears
-    assert "p.1 L1-23" in report
+    assert "KEPT  CAR-001  [PUR-2024-00001 p.4 L3-4]" in report
+    assert "proposes a new GS-4 subclass" in report
+    assert "kept 0   dropped 1" in render_demo(k=1)
 
 
 def test_demo_cli_runs_with_no_args_exit_zero(capsys):

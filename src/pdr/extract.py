@@ -9,8 +9,8 @@ Schema validation runs against ``schemas/cost_allocation_rule.schema.json``
 via a small stdlib validator that covers the subset the schema uses
 (``type``, ``required``, ``enum``, ``minLength``, ``minimum``, ``pattern``,
 ``additionalProperties``). The citation pass enforces the spec-0002
-contract: ``source_citation.chunk_id`` MUST match a chunk_id returned by
-the retrieval call for that row. Rows failing either check are dropped
+contract: the chunk ID, docket, page and line bounds must resolve to
+a passage returned by the retrieval call for that row. Rows failing either check are dropped
 and logged to stderr — never patched.
 """
 
@@ -47,11 +47,8 @@ class LLMAdapter(Protocol):
 class FakeAdapter:
     """Deterministic adapter for tests and offline runs.
 
-    Emits two rows: one with a valid ``source_citation.chunk_id`` taken
-    from the top hit, and one with a deliberately bogus chunk_id so the
-    citation-validation pass has something to drop. The bogus marker is
-    a string of forty zeros — schema-valid hex so the row reaches the
-    citation check, but unmistakable in log output.
+    The fixture's proposal is emitted only when its source sentence is
+    retrieved. A second candidate deliberately cites a fabricated chunk.
     """
 
     name: str = "fake"
@@ -64,28 +61,37 @@ class FakeAdapter:
         if not hits:
             return []
         top = hits[0]
-        return [
-            {
-                "rule_id": "CAR-001",
-                "rule_text": "Data-center load is allocated to the GS-4 rate class.",
-                "source_citation": {
-                    "docket_id": top.docket_id,
-                    "page_number": top.page_number,
-                    "line_range": f"{top.line_start}-{top.line_end}",
-                    "chunk_id": top.chunk_id,
-                },
+        proposal = (
+            "The Company proposes a new GS-4 subclass for high-load-factor "
+            "data-center customers with contract demands above 25 megawatts."
+        )
+        rows = []
+        for hit in hits:
+            if (hit.docket_id == "PUR-2024-00001" and hit.page_number == 4
+                    and hit.line_start <= 3 and hit.line_end >= 4
+                    and proposal in " ".join(hit.text.split())):
+                rows.append({
+                    "rule_id": "CAR-001",
+                    "rule_text": proposal,
+                    "source_citation": {
+                        "docket_id": hit.docket_id,
+                        "page_number": hit.page_number,
+                        "line_range": "3-4",
+                        "chunk_id": hit.chunk_id,
+                    },
+                })
+                break
+        rows.append({
+            "rule_id": "CAR-002",
+            "rule_text": "This row has a fabricated citation and must be dropped.",
+            "source_citation": {
+                "docket_id": top.docket_id,
+                "page_number": top.page_number,
+                "line_range": "1-1",
+                "chunk_id": FABRICATED_CHUNK_ID,
             },
-            {
-                "rule_id": "CAR-002",
-                "rule_text": "This row has a fabricated citation and must be dropped.",
-                "source_citation": {
-                    "docket_id": top.docket_id,
-                    "page_number": top.page_number,
-                    "line_range": "1-1",
-                    "chunk_id": FABRICATED_CHUNK_ID,
-                },
-            },
-        ]
+        })
+        return rows
 
 
 def load_schema(name: str, schema_dir: Path | str | None = None) -> dict:
@@ -168,13 +174,12 @@ def validate_citations(
     schema: dict | None = None,
 ) -> tuple[list[dict], list[tuple[dict, str]]]:
     """Split rows into ``(kept, dropped)``. A row is dropped when it
-    fails schema validation or its ``source_citation.chunk_id`` is not
-    in the retrieved set. ``schema`` defaults to
+    fails schema validation or its citation does not resolve within
+    the retrieved set. ``schema`` defaults to
     ``cost_allocation_rule.schema.json``.
     """
     if schema is None:
         schema = _default_schema()
-    retrieved_ids = {h.chunk_id for h in hits}
     kept: list[dict] = []
     dropped: list[tuple[dict, str]] = []
     for row in rows:
@@ -182,9 +187,20 @@ def validate_citations(
         if reason:
             dropped.append((row, f"schema: {reason}"))
             continue
-        cid = row["source_citation"]["chunk_id"]
-        if cid not in retrieved_ids:
+        citation = row["source_citation"]
+        cid = citation["chunk_id"]
+        matches = [hit for hit in hits if hit.chunk_id == cid]
+        if not matches:
             dropped.append((row, f"chunk_id {cid!r} not in retrieved set"))
+            continue
+        start, end = map(int, citation["line_range"].split("-"))
+        if not any(
+            hit.docket_id == citation["docket_id"]
+            and hit.page_number == citation["page_number"]
+            and hit.line_start <= start <= end <= hit.line_end
+            for hit in matches
+        ):
+            dropped.append((row, "docket, page or line range does not match the retrieved passage"))
             continue
         kept.append(row)
     return kept, dropped

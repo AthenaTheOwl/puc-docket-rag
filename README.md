@@ -1,8 +1,8 @@
 # puc-docket-rag
 
-Two cost-allocation rules come out of the docket. One cites page 1, line 1-23. The
-other cites a chunk_id of forty zeros that exists nowhere in the filing. The second
-one gets dropped. That dropped row is the whole point.
+Page 4 of the synthetic docket proposes a GS-4 subclass for high-load-factor
+data centers above 25 MW. The extractor keeps that proposal when lines 3–4 are
+retrieved and drops a second candidate whose citation points nowhere.
 
 ## What it does
 
@@ -48,8 +48,9 @@ top 3 passages by TF-IDF relevance
 
 extracted cost-allocation rules (citation-gated)
   kept 1   dropped 1
-  KEPT  CAR-001  [PUR-2024-00001 p.1 L1-23]
-        Data-center load is allocated to the GS-4 rate class.
+  KEPT  CAR-001  [PUR-2024-00001 p.4 L3-4]
+        The Company proposes a new GS-4 subclass for high-load-factor
+        data-center customers with contract demands above 25 megawatts.
   DROP  CAR-002  (chunk_id '0000...0000' not in retrieved set)
 ```
 
@@ -57,9 +58,8 @@ Every kept rule carries a page-and-line citation back to the docket. The dropped
 named a chunk that retrieval never surfaced, so the gate removed it rather than let
 an unsourced rule through.
 
-CAR-001 is canned `FakeAdapter` text pinned to the top hit. It passes the membership
-gate, but page 1 only describes a proposed new subclass, so it is the kind of row the
-planned claim-support check would reject (see the method update below).
+The offline adapter emits CAR-001 only when its source sentence is retrieved.
+With just the top passage for the default query, it returns no supported rule.
 
 ## Live demo
 
@@ -175,10 +175,10 @@ things:
 The planned bar is recall@5 >= 90% and faithfulness >= 95%. Nothing measures either
 number yet, so neither can fail CI.
 
-What CI checks today is membership. pytest runs extraction over the VA fixture and
+CI checks passage membership and citation coordinates. pytest runs extraction over the VA fixture and
 asserts that a rule whose cited `chunk_id` is not among the retrieved top-k chunks
 gets dropped, both for a fabricated id and for a real chunk that retrieval ranked
-outside the top k. That proves the citation names a passage retrieval returned. Whether the
+outside the top k. A matching ID with the wrong docket, page or line bounds also fails. That proves the citation names a passage retrieval returned. Whether the
 passage supports the rule goes unchecked until the eval lands.
 
 ## Method update

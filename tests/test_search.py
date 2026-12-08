@@ -205,6 +205,20 @@ def test_extract_keeps_good_row_drops_bogus_citation(tmp_path):
     assert "not in retrieved set" in reason
 
 
+@pytest.mark.parametrize("field,value", [
+    ("docket_id", "another-docket"), ("page_number", 99),
+    ("line_range", "4-3"), ("line_range", "0-4"), ("line_range", "3-999"),
+])
+def test_valid_chunk_id_requires_matching_coordinates(tmp_path, field, value):
+    stem = _build(tmp_path)
+    hits = search(stem, "data-center cost allocation methodology", k=5)
+    row = FakeAdapter().extract("cost_allocation_rule", "", hits)[0]
+    row["source_citation"][field] = value
+    kept, dropped = validate_citations([row], hits)
+    assert kept == []
+    assert "does not match the retrieved passage" in dropped[0][1]
+
+
 def test_extract_drops_real_chunk_outside_top_k(tmp_path):
     # The gate must check the retrieved top-k, not the whole index: a row
     # citing a real chunk_id that retrieval did not return is dropped.

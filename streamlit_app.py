@@ -128,7 +128,7 @@ kept, dropped = extract(
     "cost_allocation_rule",
     adapter=FakeAdapter(),
     query=query,
-    k=max(k, 3),
+    k=k,
     schema_dir=str(SCHEMA_DIR),
 )
 
@@ -220,8 +220,8 @@ st.subheader("validate your own rules against the citation gate")
 st.caption(
     "this is the real engine, not a lookup: your rows go straight into "
     "`pdr.extract.validate_citations(rows, hits, schema)`. a rule is kept only "
-    "if it is schema-valid and cites a chunk_id that retrieval returned for the "
-    "query above. nothing unsourced gets through."
+    "if its docket, page and line range match a retrieved chunk. Review the "
+    "passage to decide whether it supports the claim."
 )
 
 retrieved_ids = [h.chunk_id for h in hits]
@@ -234,38 +234,8 @@ if retrieved_ids:
 else:
     st.info("no passages retrieved for the current query — widen it above first.")
 
-# Pre-fill: one row that cites the top hit (will pass) and one with a
-# fabricated all-zeros chunk_id (will be dropped). The user can edit freely.
-_top = hits[0] if hits else None
-_example = [
-    {
-        "rule_id": "CAR-101",
-        "rule_text": (
-            "Data-center load is allocated to the GS-4 rate class."
-        ),
-        "source_citation": {
-            "docket_id": _top.docket_id if _top else doc.docket_id,
-            "page_number": _top.page_number if _top else 1,
-            "line_range": (
-                f"{_top.line_start}-{_top.line_end}" if _top else "1-1"
-            ),
-            "chunk_id": _top.chunk_id if _top else ("0" * 40),
-        },
-    },
-    {
-        "rule_id": "CAR-102",
-        "rule_text": (
-            "This row cites a chunk retrieval never returned — it must be "
-            "dropped, not emitted unsourced."
-        ),
-        "source_citation": {
-            "docket_id": _top.docket_id if _top else doc.docket_id,
-            "page_number": 1,
-            "line_range": "1-1",
-            "chunk_id": "0" * 40,
-        },
-    },
-]
+# Use the same proposals and cited passages as the extraction above.
+_example = FakeAdapter().extract("cost_allocation_rule", query, hits)
 
 user_json = st.text_area(
     "candidate extraction rows (JSON array)",

@@ -99,7 +99,7 @@ def render_demo(
             "cost_allocation_rule",
             adapter=FakeAdapter(),
             query=query,
-            k=DEFAULT_K if k < DEFAULT_K else k,
+            k=k,
             schema_dir=cfg.extraction.schema_dir,
         )
 
@@ -116,11 +116,8 @@ def render_demo(
         rid = row.get("rule_id", "<no rule_id>")
         lines.append(f"  DROP  {rid}  ({reason})")
     lines.append("")
-    lines.append(
-        "the dropped row carried a fabricated chunk_id; the citation gate "
-        "removed it"
-    )
-    lines.append("rather than emit an unsourced rule.")
+    if dropped:
+        lines.append("The citation gate rejected a candidate with a fabricated chunk ID.")
     return "\n".join(lines)
 
 
