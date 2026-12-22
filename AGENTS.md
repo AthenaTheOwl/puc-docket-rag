@@ -1,4 +1,4 @@
-# AGENTS.md — puc-docket-rag
+# AGENTS.md: puc-docket-rag
 
 Operating contract for AI agents working in this repo.
 

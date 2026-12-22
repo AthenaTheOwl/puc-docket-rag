@@ -1,4 +1,4 @@
-# Design — 0002 Design (v0.1)
+# Design: 0002 Design (v0.1)
 
 v0.1 is four CLI subcommands wired together by a shared on-disk
 layout. No HTTP, no frontend. The unit of input is one committed VA

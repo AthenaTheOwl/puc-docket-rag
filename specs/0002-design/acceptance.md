@@ -1,4 +1,4 @@
-# Acceptance — 0002 Design (v0.1)
+# Acceptance: 0002 Design (v0.1)
 
 ## What v0.1 done means
 
@@ -60,11 +60,11 @@ and each row passes schema + citation validation.
 
 ## Gates to pass
 
-- `scripts/voice_lint.py` — no banned terms in v0.1 prose, including
+- `scripts/voice_lint.py`: no banned terms in v0.1 prose, including
   the files under `specs/0002-design/`.
-- `scripts/validate_schemas.py` — `cost_allocation_rule.schema.json`
+- `scripts/validate_schemas.py`: `cost_allocation_rule.schema.json`
   (extended with `chunk_id`) parses.
-- `uv run pytest` — chunker, indexer idempotency, search, and
+- `uv run pytest`: chunker, indexer idempotency, search, and
   extraction tests pass.
 - `uv run pdr index` second invocation is a no-op (asserted by test).
 

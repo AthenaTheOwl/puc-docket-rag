@@ -1,6 +1,6 @@
-# Tasks — 0001 Foundation
+# Tasks: 0001 Foundation
 
-## PR 1 — Schemas + voice gate + CLI skeleton
+## PR 1: Schemas + voice gate + CLI skeleton
 
 - [ ] Add `pyproject.toml` with `pdr` console script
 - [ ] Implement `pdr --help` listing the planned subcommands
@@ -10,7 +10,7 @@
 - [ ] Add `scripts/voice_lint.py` copied from sports-prediction-os
 - [ ] Add `Makefile` with `validate` target
 
-## PR 2 — VA ingester + chunker
+## PR 2: VA ingester + chunker
 
 - [ ] Implement `pdr ingest --state VA --since DATE`
 - [ ] Implement `pdr chunk --state VA` with citation fields per
@@ -19,7 +19,7 @@
 - [ ] Add pytest cases asserting chunk citation fields are populated
 - [ ] Document the gitignore rule for `data/dockets/raw/`
 
-## PR 3 — FAISS index + search API
+## PR 3: FAISS index + search API
 
 - [ ] Implement `pdr index --state VA`
 - [ ] Implement `pdr serve` exposing `POST /search`

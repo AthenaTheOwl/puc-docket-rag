@@ -7,7 +7,7 @@ Two customers might use the same new transmission facility. Who pays the constru
 Regulatory dockets are where the cost of the buildout gets assigned to somebody's
 bill, and the rule that does the assigning is buried in a PDF on a state commission's
 website, on a page, on a line. puc-docket-rag indexes those filings full-text and
-pulls the structured rules out — cost-allocation methods, load forecasts — with a
+pulls the structured rules out (cost-allocation methods, load forecasts) with a
 page-and-line citation hanging off every one.
 
 The citation is not decoration; it is the gate. Every extracted rule has to point at
@@ -16,7 +16,7 @@ retrieved set is dropped, never emitted unsourced. CI tests that gate; the eval 
 would check whether the passage actually supports the rule is still planned (see
 Citation faithfulness below). The extraction pattern is borrowed from
 [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent);
-the rest is deliberately thin — ingest, chunk, embed, search, two extraction passes.
+the rest is deliberately thin: ingest, chunk, embed, search, two extraction passes.
 
 The offline demo indexes the cited two-line excerpt from the public order and returns it when a matching passage is retrieved. Its deterministic adapter recognizes the curated sentence. It does not search the SCC archive or generalize the cost rule to other dockets. The source record includes the original PDF hash and its page and text-line positions.
 
@@ -52,15 +52,15 @@ branch `main`, main file `streamlit_app.py`.
 
 ## How it connects
 
-puc-docket-rag is the evidence layer the energy-line repos read from — the place
+puc-docket-rag is the evidence layer the energy-line repos read from, the place
 where a claim about who pays gets a docket page behind it:
 
-- [ratepayer-exposure](https://github.com/AthenaTheOwl/ratepayer-exposure) — turns
+- [ratepayer-exposure](https://github.com/AthenaTheOwl/ratepayer-exposure): turns
   these cost-allocation rules into the number on one household's power bill.
-- [site-atlas](https://github.com/AthenaTheOwl/site-atlas) — the civic-data front end
+- [site-atlas](https://github.com/AthenaTheOwl/site-atlas): the civic-data front end
   that points at the same dockets from the queue side.
 - [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent)
-  — the citation-faithful extraction pattern this repo borrows wholesale.
+  (the citation-faithful extraction pattern this repo borrows wholesale).
 
 ## How to run
 

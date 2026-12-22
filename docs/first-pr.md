@@ -9,24 +9,24 @@ ingester yet.
 
 ## Files changed
 
-- `pyproject.toml` (new) — defines the `pdr` console script and the
+- `pyproject.toml` (new): defines the `pdr` console script and the
   Python dependencies (FAISS, FastAPI, jsonschema). No model
   dependencies yet; those land with the indexer in PR 3.
-- `src/pdr/cli.py` (new) — argparse-driven CLI exposing the planned
+- `src/pdr/cli.py` (new): argparse-driven CLI exposing the planned
   subcommands (`ingest`, `chunk`, `index`, `extract`, `serve`, `eval`)
   as stubs that print "not implemented (spec 0002)" and exit zero.
-- `schemas/cost_allocation_rule.schema.json` (new) — JSON Schema
+- `schemas/cost_allocation_rule.schema.json` (new): JSON Schema
   draft 2020-12 with required fields: `rule_id`, `jurisdiction`,
   `effective_date`, `allocator`, `affected_customer_classes`,
   `source_citation` (object with `docket_id`, `page_number`,
   `line_range`).
-- `schemas/load_forecast.schema.json` (new) — Required fields:
+- `schemas/load_forecast.schema.json` (new): Required fields:
   `forecast_id`, `jurisdiction`, `forecast_horizon_years`,
   `projected_load_mw`, `source_citation`.
-- `scripts/validate_schemas.py` (new) — parses both schemas with
+- `scripts/validate_schemas.py` (new): parses both schemas with
   `jsonschema.Draft202012Validator.check_schema`.
-- `scripts/voice_lint.py` (new) — copied from sports-prediction-os.
-- `Makefile` (new) — `make validate` runs both scripts.
+- `scripts/voice_lint.py` (new): copied from sports-prediction-os.
+- `Makefile` (new): `make validate` runs both scripts.
 
 ## Verification
 
