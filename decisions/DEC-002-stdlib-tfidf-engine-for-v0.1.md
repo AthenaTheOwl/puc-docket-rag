@@ -1,4 +1,4 @@
-# DEC-002 — stdlib TF-IDF engine for v0.1; FAISS swap deferred
+# DEC-002: stdlib TF-IDF engine for v0.1; FAISS swap deferred
 
 - status: accepted
 - date: 2026-06-20
@@ -75,13 +75,13 @@ scores well above the noise floor.
 
 ## test invariants that survive the swap
 
-- `test_chunks_carry_all_citation_fields` — chunk-side, not engine-side.
-- `test_chunk_id_is_stable_across_whitespace_edits` — chunk-side.
-- `test_index_is_idempotent` — exercises the sidecar contract that the
+- `test_chunks_carry_all_citation_fields`: chunk-side, not engine-side.
+- `test_chunk_id_is_stable_across_whitespace_edits`: chunk-side.
+- `test_index_is_idempotent`: exercises the sidecar contract that the
   swap preserves.
-- `test_index_rebuilds_when_config_changes` — exercises the sidecar
+- `test_index_rebuilds_when_config_changes`: exercises the sidecar
   contract.
-- `test_extract_keeps_good_row_drops_bogus_citation` — citation
+- `test_extract_keeps_good_row_drops_bogus_citation`: citation
   contract is engine-agnostic.
 
 The lexical-affinity test

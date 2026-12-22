@@ -1,4 +1,4 @@
-# Acceptance — 0001 Foundation
+# Acceptance: 0001 Foundation
 
 ## What v0 done means
 
@@ -38,11 +38,11 @@ least one passage with citation fields; the eval exits zero.
 
 ## Gates to pass
 
-- `scripts/voice_lint.py` — no banned terms.
-- `scripts/validate_schemas.py` — both extraction schemas parse.
-- `pdr eval citation-faithfulness` — recall@5 >= 90%, faithfulness
+- `scripts/voice_lint.py`: no banned terms.
+- `scripts/validate_schemas.py`: both extraction schemas parse.
+- `pdr eval citation-faithfulness`: recall@5 >= 90%, faithfulness
   >= 95%.
-- `uv run pytest` — chunker and API smoke tests pass.
+- `uv run pytest`: chunker and API smoke tests pass.
 
 ## Out of scope for acceptance
 

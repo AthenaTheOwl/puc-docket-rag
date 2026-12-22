@@ -1,4 +1,4 @@
-# Requirements — 0001 Foundation
+# Requirements: 0001 Foundation
 
 ## Functional requirements
 

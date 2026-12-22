@@ -1,4 +1,4 @@
-# Design — 0001 Foundation
+# Design: 0001 Foundation
 
 ## Architecture sketch
 

@@ -1,4 +1,4 @@
-# Tasks — 0002 Design (v0.1)
+# Tasks: 0002 Design (v0.1)
 
 ## Status
 
@@ -15,7 +15,7 @@ Deferred scope remains in later specs:
 - Labeled citation-faithfulness recall@5 / faithfulness eval suite: spec 0003.
 - States beyond VA: spec 0004.
 
-## PR 1 — Fixture + chunker + index
+## PR 1: Fixture + chunker + index
 
 - [x] Add the VA docket fixture at
   `tests/fixtures/va/PUR-2024-00001/` with `fixture.meta.json`
@@ -46,7 +46,7 @@ Deferred scope remains in later specs:
   three idempotency-key values are unchanged. Verified by
   `tests/test_search.py::test_index_is_idempotent`.
 
-## PR 2 — Search CLI
+## PR 2: Search CLI
 
 - [x] Add `src/pdr/search/cli.py` and the `pdr search --query --k
   --index` subcommand. `--index` is a path stem; the loader appends
@@ -60,7 +60,7 @@ Deferred scope remains in later specs:
   returns at least one hit with all seven fields populated. Verified by
   `tests/test_search.py::test_search_returns_hits_with_all_seven_fields`.
 
-## PR 3 — cost_allocation_rule extraction
+## PR 3: cost_allocation_rule extraction
 
 - [x] Extend `schemas/cost_allocation_rule.schema.json` to add
   `chunk_id` to `source_citation`'s required fields.

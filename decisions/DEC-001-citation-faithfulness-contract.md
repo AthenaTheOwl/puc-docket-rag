@@ -1,4 +1,4 @@
-# DEC-001 — citation-faithfulness contract
+# DEC-001: citation-faithfulness contract
 
 - status: accepted
 - date: 2026-06-20
